@@ -287,9 +287,42 @@ elif page == "Make a Prediction":
                 st.info(f"Model Confidence: {prediction_proba[0]*100:.1f}%")
             
             st.write("---")
-            st.markdown("#### 🧠 Analysis Explanation")
-            st.write(f"The model's decision was primarily influenced by your **{occupation}** role and **{education}** level.")
             st.info("Note: This inference uses the real Random Forest model trained on 40,000+ census records.")
+            
+            # --- Global Comparison Integration ---
+            st.write("---")
+            st.markdown(f"#### 🌎 Global Context for {native_country}")
+            from api_utils import get_country_data, get_world_bank_stats
+            
+            if native_country != '?':
+                with st.spinner(f"Fetching live global stats for {native_country}..."):
+                    c_info = get_country_data(native_country)
+                    wb_info = get_world_bank_stats(native_country)
+                    
+                    if c_info:
+                        col1, col2, col3 = st.columns(3)
+                        with col1:
+                            st.image(c_info['flag'], width=120)
+                            st.write(f"**Capital:** {c_info['capital']}")
+                        
+                        with col2:
+                            st.metric("Total Population", f"{c_info['population']:,}")
+                            st.write(f"**Region:** {c_info['region']}")
+                            
+                        with col3:
+                            if wb_info:
+                                pov = wb_info.get('poverty')
+                                if pov:
+                                    st.metric("Poverty Rate (WB)", f"{pov['value']:.1f}%")
+                                    st.caption(f"Latest data from {pov['year']}")
+                                else:
+                                    st.info("Poverty data not available.")
+                            else:
+                                st.info("API data loading...")
+                    else:
+                        st.warning(f"Could not fetch live data for {native_country}. Please check internet connection.")
+            else:
+                st.info("Select a specific country to see real-world global comparisons.")
 
 elif page == "Dataset Explorer":
     st.header("📂 Dataset Explorer & API Deep-Dive")
