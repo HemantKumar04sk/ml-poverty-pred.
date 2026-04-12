@@ -119,7 +119,7 @@ elif page == "Category Insights":
         
         if selected_cat == 'native-country':
             # Ask user to select a specific country from the dataset's unique list
-            unique_countries = sorted(df['native-country'].unique())
+            unique_countries = sorted([str(c) for c in df['native-country'].unique() if pd.notna(c)])
             country_to_fetch = st.selectbox("Select a Country for Real-world Context", unique_countries)
             
             if country_to_fetch != '?':
@@ -271,7 +271,7 @@ elif page == "Dataset Explorer":
         
         from api_utils import get_country_data, get_world_bank_stats
         
-        unique_countries = [c for c in sorted(df['native-country'].unique()) if c != '?']
+        unique_countries = sorted([str(c) for c in df['native-country'].unique() if pd.notna(c) and c != '?'])
         
         selected_countries = st.multiselect("Select countries to compare live global stats", unique_countries, default=['India', 'United-States'] if 'India' in unique_countries else [unique_countries[0]])
 
