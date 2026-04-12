@@ -3,35 +3,17 @@ import streamlit as st
 
 # ISO mappings for some countries in the Adult dataset
 COUNTRY_MAPPING = {
-    'United-States': 'US',
-    'India': 'IN',
-    'Mexico': 'MX',
-    'Germany': 'DE',
-    'United-Kingdom': 'GB',
-    'Canada': 'CA',
-    'Philippines': 'PH',
-    'Italy': 'IT',
-    'Poland': 'PL',
-    'Columbia': 'CO',
-    'Vietnam': 'VN',
-    'Japan': 'JP',
-    'China': 'CN',
-    'Cuba': 'CU',
-    'France': 'FR',
-    'Greece': 'GR',
-    'Taiwan': 'TW',
-    'Portugal': 'PT',
-    'Jamaica': 'JM',
-    'South': 'KR', # Usually refers to South Korea in this context
-    'Iran': 'IR',
-    'El-Salvador': 'SV',
-    'Honduras': 'HN',
-    'Guatemala': 'GT',
-    'Nicaragua': 'NI',
-    'Peru': 'PE',
-    'Ecuador': 'EC',
-    'Dominican-Republic': 'DO',
-    'Thailand': 'TH'
+    'United-States': 'US', 'India': 'IN', 'Mexico': 'MX', 'Germany': 'DE',
+    'United-Kingdom': 'GB', 'Canada': 'CA', 'Philippines': 'PH', 'Italy': 'IT',
+    'Poland': 'PL', 'Columbia': 'CO', 'Vietnam': 'VN', 'Japan': 'JP',
+    'China': 'CN', 'Cuba': 'CU', 'France': 'FR', 'Greece': 'GR',
+    'Taiwan': 'TW', 'Portugal': 'PT', 'Jamaica': 'JM', 'South': 'KR',
+    'Iran': 'IR', 'El-Salvador': 'SV', 'Honduras': 'HN', 'Guatemala': 'GT',
+    'Nicaragua': 'NI', 'Peru': 'PE', 'Ecuador': 'EC', 'Dominican-Republic': 'DO',
+    'Thailand': 'TH', 'Cambodia': 'KH', 'England': 'GB', 'Scotland': 'GB',
+    'Hong': 'HK', 'Hungary': 'HU', 'Ireland': 'IE', 'Laos': 'LA',
+    'Haiti': 'HT', 'Yugoslavia': 'RS', 'Holand-Netherlands': 'NL',
+    'Outlying-US(Guam-USVI-etc)': 'GU', 'Trinadad&Tobago': 'TT'
 }
 
 @st.cache_data

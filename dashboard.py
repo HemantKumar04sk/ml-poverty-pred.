@@ -165,7 +165,7 @@ elif page == "Category Insights":
                         if gdp:
                             st.metric("GDP Growth", f"{gdp['value']:.1f}%", help=f"Data from {gdp['year']}")
                 else:
-                    st.info("Searching for more live data...")
+                    st.warning("Live statistics (Flags/Population) could not be retrieved for this country.")
         else:
             st.info(f"Showing global benchmarks for {selected_cat.capitalize()}...")
             if selected_cat == 'education':
@@ -318,7 +318,7 @@ elif page == "Make a Prediction":
                                 else:
                                     st.info("Poverty data not available.")
                             else:
-                                st.info("API data loading...")
+                                st.info("World Bank statistics (Poverty/GDP) not available for this region.")
                     else:
                         st.warning(f"Could not fetch live data for {native_country}. Please check internet connection.")
             else:
