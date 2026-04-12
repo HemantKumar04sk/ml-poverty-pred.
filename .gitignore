@@ -5,5 +5,5 @@ __pycache__/
 *.pyd
 .db
 data/raw_census_data.csv
-models/*.joblib
-models/*.png
+# models/*.joblib
+# models/*.png

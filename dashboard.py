@@ -38,9 +38,18 @@ page = st.sidebar.radio("Go to", ["Model Performance", "Category Insights", "Mak
 # Load Data for Insights
 @st.cache_data
 def load_census_df():
-    if os.path.exists("data/raw_census_data.csv"):
-        return pd.read_csv("data/raw_census_data.csv")
-    return None
+    local_path = "data/raw_census_data.csv"
+    if os.path.exists(local_path):
+        return pd.read_csv(local_path)
+    else:
+        # Fallback for cloud deployment: download directly
+        from data_loader import load_census_data
+        with st.spinner("📦 Data not found locally. Fetching census data from OpenML..."):
+            try:
+                return load_census_data()
+            except Exception as e:
+                st.error(f"Failed to fetch data: {e}")
+                return None
 
 df = load_census_df()
 
