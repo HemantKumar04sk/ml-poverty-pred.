@@ -1,3 +1,5 @@
+ML Assets not found. Please run 'python main.py' to train the model and generate preprocessors.
+
 # Deployment Guide - Poverty Prediction Dashboard
 
 This guide explains how to deploy your ML project to both **Streamlit Community Cloud** and a **Local/Remote Terminal**.

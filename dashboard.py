@@ -9,6 +9,11 @@ from PIL import Image
 # Add src to path for internal imports
 sys.path.append(os.path.join(os.getcwd(), 'src'))
 
+# Global path setup for robust cloud deployment
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+MODELS_DIR = os.path.join(BASE_DIR, "models")
+DATA_DIR = os.path.join(BASE_DIR, "data")
+
 # Set page config
 st.set_page_config(page_title="Poverty Prediction Dashboard", layout="wide")
 
@@ -20,10 +25,14 @@ This dashboard provides an overview of the ML model trained on Census data to pr
 # Load Model & Preprocessors
 @st.cache_resource
 def load_ml_assets():
+    model_path = os.path.join(MODELS_DIR, "poverty_model.joblib")
+    scaler_path = os.path.join(MODELS_DIR, "scaler.joblib")
+    features_path = os.path.join(MODELS_DIR, "features_list.joblib")
+    
     try:
-        model = joblib.load("models/poverty_model.joblib")
-        scaler = joblib.load("models/scaler.joblib")
-        features = joblib.load("models/features_list.joblib")
+        model = joblib.load(model_path)
+        scaler = joblib.load(scaler_path)
+        features = joblib.load(features_path)
         return model, scaler, features
     except Exception as e:
         print(f"Error loading assets: {e}")
@@ -38,7 +47,7 @@ page = st.sidebar.radio("Go to", ["Model Performance", "Category Insights", "Mak
 # Load Data for Insights
 @st.cache_data
 def load_census_df():
-    local_path = "data/raw_census_data.csv"
+    local_path = os.path.join(DATA_DIR, "raw_census_data.csv")
     if os.path.exists(local_path):
         return pd.read_csv(local_path)
     else:
@@ -175,7 +184,25 @@ elif page == "Make a Prediction":
     from research_data import get_research_insight
 
     if model is None or scaler is None:
-        st.error("ML Assets not found. Please run 'python main.py' to train the model and generate preprocessors.")
+        st.error("⚠️ ML Assets not found. This can happen if the 100MB model file failed to upload to the cloud.")
+        if st.button("⚙️ Auto-Fix: Train Model Now"):
+            with st.status("Training model on the cloud server...", expanded=True) as status:
+                from data_loader import load_census_data
+                from preprocess import preprocess_data
+                from train import train_model
+                
+                st.write("1. Loading raw data...")
+                df_raw = load_census_data()
+                
+                st.write("2. Preprocessing & Scaling...")
+                X_train, X_test, y_train, y_test, feature_names, label_encoder, scaler_new = preprocess_data(df_raw)
+                
+                st.write("3. Training Random Forest (this may take 1-2 mins)...")
+                train_model(X_train, y_train, scaler_new, feature_names)
+                
+                status.update(label="✅ Model Trained Successfully!", state="complete", expanded=False)
+                st.success("Assets generated! Please refresh the page to start predicting.")
+                st.balloons()
     else:
         with st.form("advanced_prediction_form"):
             col1, col2 = st.columns(2)
