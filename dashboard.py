@@ -19,7 +19,7 @@ st.set_page_config(page_title="Poverty Prediction Dashboard", layout="wide")
 
 st.title("📊 Census Poverty Prediction Dashboard")
 st.markdown("""
-This dashboard provides an overview of the ML model trained on Census data to predict if a household's income exceeds ₹41.5 Lakhs/yr (equivalent to $50K/yr, a proxy for poverty level).
+This dashboard provides an overview of the ML model trained on Census data to predict if a household's income exceeds ₹7 Lakhs/yr (a proxy for poverty level).
 """)
 
 # Load Model & Preprocessors
@@ -42,7 +42,7 @@ model, scaler, feature_names = load_ml_assets()
 
 # Sidebar for Navigation
 st.sidebar.title("Navigation")
-page = st.sidebar.radio("Go to", ["Model Performance", "Category Insights", "Make a Prediction", "Dataset Explorer"])
+page = st.sidebar.radio("Go to", ["Model Performance", "Category Insights", "Make a Prediction", "Dataset Explorer", "📚 Research Papers"])
 
 # Load Data for Insights
 @st.cache_data
@@ -125,8 +125,8 @@ elif page == "Category Insights":
                 min_income_group = pivot_ratio_df['>50K'].idxmin()
                 min_income_val = pivot_ratio_df['>50K'].min()
 
-                st.success(f"**Highest Income Group:**\n{max_income_group} ({max_income_val:.1f}% earn >₹41.5L)")
-                st.warning(f"**Lowest Income Group:**\n{min_income_group} ({min_income_val:.1f}% earn >₹41.5L)")
+                st.success(f"**Highest Income Group:**\n{max_income_group} ({max_income_val:.1f}% in higher income bracket)")
+                st.warning(f"**Lowest Income Group:**\n{min_income_group} ({min_income_val:.1f}% in higher income bracket)")
             else:
                 st.info("No '>50K' column found in data mapping.")
 
@@ -280,10 +280,10 @@ elif page == "Make a Prediction":
             
             st.markdown("### 🎯 Inference Results")
             if prediction == 1: # >50K
-                st.success(f"**Prediction: Above ₹41.5 Lakhs/yr (Low Poverty Risk)**")
+                st.success(f"**Prediction: Above ₹7 Lakhs/yr (Low Poverty Risk)**")
                 st.info(f"Model Confidence: {prediction_proba[1]*100:.1f}%")
             else:
-                st.warning(f"**Prediction: Below ₹41.5 Lakhs/yr (High Poverty Risk)**")
+                st.warning(f"**Prediction: Below ₹7 Lakhs/yr (High Poverty Risk)**")
                 st.info(f"Model Confidence: {prediction_proba[0]*100:.1f}%")
             
             st.write("---")
@@ -366,6 +366,39 @@ elif page == "Dataset Explorer":
                 st.success("Fetched latest data from World Bank and REST Countries API.")
             else:
                 st.warning("Could not fetch comparison data for selected countries.")
+
+
+elif page == "📚 Research Papers":
+    st.header("📚 Academic Publications & Research")
+    st.write("Explore the scientific foundation and state-of-the-art research behind machine learning in poverty prediction.")
+    
+    from publications import RESEARCH_PAPERS
+    
+    # Overview metrics
+    col1, col2, col3 = st.columns(3)
+    col1.metric("Featured Papers", len(RESEARCH_PAPERS))
+    col2.metric("Primary Dataset", "Adult Census (UCI)")
+    col3.metric("Key Algorithm", "Random Forest")
+
+    st.markdown("---")
+
+    # Display papers as cards
+    for paper in RESEARCH_PAPERS:
+        with st.container(border=True):
+            st.subheader(paper['title'])
+            st.write(f"**Authors:** {paper['authors']}")
+            
+            # Tags
+            tag_html = " ".join([f'<span style="background-color:#e1f5fe; color:#0277bd; padding:2px 8px; border-radius:10px; font-size:12px; margin-right:5px;">{tag}</span>' for tag in paper['tags']])
+            st.markdown(tag_html, unsafe_allow_html=True)
+            
+            st.write("")
+            with st.expander("📄 View Abstract & Insights"):
+                st.write(paper['summary'])
+                st.link_button("Read Full PDF / Source", paper['link'])
+
+    st.markdown("---")
+    st.info("💡 **Researcher Note:** These papers represent the dual pillars of modern socioeconomic prediction: dataset accuracy (UCI Census) and global scalability (World Bank/Nature).")
 
 st.sidebar.markdown("---")
 st.sidebar.info("Built with ❤️ using Streamlit & Scikit-Learn")
