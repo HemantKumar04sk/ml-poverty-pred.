@@ -6,13 +6,13 @@ import os
 import sys
 from PIL import Image
 
-# Add src to path for internal imports
-sys.path.append(os.path.join(os.getcwd(), 'src'))
-
 # Global path setup for robust cloud deployment
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 MODELS_DIR = os.path.join(BASE_DIR, "models")
 DATA_DIR = os.path.join(BASE_DIR, "data")
+
+# Add src to path for internal imports
+sys.path.append(os.path.join(BASE_DIR, 'src'))
 
 # Set page config
 st.set_page_config(page_title="Poverty Prediction Dashboard", layout="wide")
@@ -33,12 +33,15 @@ def load_ml_assets():
         model = joblib.load(model_path)
         scaler = joblib.load(scaler_path)
         features = joblib.load(features_path)
-        return model, scaler, features
+        return model, scaler, features, None
     except Exception as e:
         print(f"Error loading assets: {e}")
-        return None, None, None
+        return None, None, None, str(e)
 
-model, scaler, feature_names = load_ml_assets()
+model, scaler, feature_names, asset_load_error = load_ml_assets()
+if model is None:
+    # Avoid caching failed loads so newly generated/uploaded models load immediately
+    load_ml_assets.clear()
 
 # Sidebar for Navigation
 st.sidebar.title("Navigation")
@@ -69,15 +72,17 @@ if page == "Model Performance":
     
     with col1:
         st.subheader("Confusion Matrix")
-        if os.path.exists("models/confusion_matrix.png"):
-            st.image("models/confusion_matrix.png", use_container_width=True)
+        cm_path = os.path.join(MODELS_DIR, "confusion_matrix.png")
+        if os.path.exists(cm_path):
+            st.image(cm_path, use_container_width=True)
         else:
             st.warning("Confusion matrix image not found. Please run main.py first.")
             
     with col2:
         st.subheader("Feature Importance")
-        if os.path.exists("models/feature_importance.png"):
-            st.image("models/feature_importance.png", use_container_width=True)
+        fi_path = os.path.join(MODELS_DIR, "feature_importance.png")
+        if os.path.exists(fi_path):
+            st.image(fi_path, use_container_width=True)
         else:
             st.warning("Feature importance image not found. Please run main.py first.")
 
@@ -184,25 +189,28 @@ elif page == "Make a Prediction":
     from research_data import get_research_insight
 
     if model is None or scaler is None:
-        st.error("⚠️ ML Assets not found. This can happen if the 100MB model file failed to upload to the cloud.")
+        msg = "⚠️ ML Assets not found. This can happen if the model file failed to load or wasn't uploaded to the cloud."
+        if asset_load_error:
+            msg += f"\n\nDetails: `{asset_load_error}`"
+        st.error(msg)
         if st.button("⚙️ Auto-Fix: Train Model Now"):
-            with st.status("Training model on the cloud server...", expanded=True) as status:
+            with st.status("Training model...", expanded=True) as status:
                 from data_loader import load_census_data
                 from preprocess import preprocess_data
                 from train import train_model
                 
                 st.write("1. Loading raw data...")
-                df_raw = load_census_data()
+                df_raw = df.copy() if df is not None else load_census_data()
                 
                 st.write("2. Preprocessing & Scaling...")
-                X_train, X_test, y_train, y_test, feature_names, label_encoder, scaler_new = preprocess_data(df_raw)
+                X_train, X_test, y_train, y_test, feature_names_new, label_encoder, scaler_new = preprocess_data(df_raw)
                 
                 st.write("3. Training Random Forest (this may take 1-2 mins)...")
-                train_model(X_train, y_train, scaler_new, feature_names)
+                train_model(X_train, y_train, scaler_new, feature_names_new)
                 
+                load_ml_assets.clear()
                 status.update(label="✅ Model Trained Successfully!", state="complete", expanded=False)
-                st.success("Assets generated! Please refresh the page to start predicting.")
-                st.balloons()
+                st.rerun()
     else:
         with st.form("advanced_prediction_form"):
             col1, col2 = st.columns(2)

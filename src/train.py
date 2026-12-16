@@ -10,12 +10,12 @@ def train_model(X_train, y_train, scaler, feature_names):
     model = RandomForestClassifier(n_estimators=100, random_state=42, n_jobs=-1)
     model.fit(X_train, y_train)
     
-    # Save artifacts
-    if not os.path.exists('models'):
-        os.makedirs('models')
-    joblib.dump(model, 'models/poverty_model.joblib')
-    joblib.dump(scaler, 'models/scaler.joblib')
-    joblib.dump(list(feature_names), 'models/features_list.joblib')
+    # Save artifacts relative to the project root regardless of current working directory
+    models_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'models')
+    os.makedirs(models_dir, exist_ok=True)
+    joblib.dump(model, os.path.join(models_dir, 'poverty_model.joblib'), compress=3)
+    joblib.dump(scaler, os.path.join(models_dir, 'scaler.joblib'))
+    joblib.dump(list(feature_names), os.path.join(models_dir, 'features_list.joblib'))
     
     print("Model and preprocessing artifacts saved to 'models/'.")
     return model
